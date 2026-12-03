@@ -4,169 +4,831 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hộp Thư Ẩn Danh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg-deep: #311D3F;
+      --bg-plum: #522546;
+      --accent-wine: #88304E;
+      --accent-rose: #E23E57;
+      --accent-rose-hover: #f04a64;
+      --text-main: #FFF5F7;
+      --text-muted: #D8B4C6;
+      --text-dim: #A67B92;
+      --glass-bg: rgba(82, 37, 70, 0.42);
+      --glass-border: rgba(226, 62, 87, 0.28);
+    }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      padding: 16px;
-      background: #f1f5f9;
-      font-family: 'Segoe UI', Roboto, sans-serif;
-      color: #0f172a;
+      padding: 24px 16px 56px;
+      background: radial-gradient(circle at 15% 10%, #522546 0%, #311D3F 55%, #22122C 100%);
+      background-attachment: fixed;
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
+
     #letter-wall-root {
       width: 100%;
-      max-width: 920px;
+      max-width: 980px;
       margin: 0 auto;
     }
-    .lw-card {
-      background: #ffffff;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
-      margin-bottom: 16px;
+
+    .lw-header {
+      text-align: center;
+      margin-bottom: 24px;
     }
-    .lw-title {
-      margin: 0 0 4px 0;
-      font-size: 22px;
+
+    .lw-main-title {
+      margin: 0 0 6px 0;
+      font-size: clamp(26px, 4vw, 34px);
       font-weight: 800;
-      color: #1e293b;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #FFFFFF 20%, #FFB3C1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    .lw-sub {
-      margin: 0 0 14px 0;
-      font-size: 13.5px;
-      color: #475569;
+
+    .lw-main-sub {
+      margin: 0 auto;
+      max-width: 560px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-muted);
     }
-    .lw-label {
-      display: block;
-      font-size: 13.5px;
-      font-weight: 700;
-      margin-bottom: 5px;
-      color: #1e293b;
+
+    /* Khung kính bên ngoài */
+    .lw-stage {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 18px 44px rgba(18, 8, 26, 0.45);
+      margin-bottom: 28px;
     }
-    .lw-input, .lw-textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 15px;
-      font-family: inherit;
-      background: #fff;
-    }
-    .lw-input:focus, .lw-textarea:focus {
-      outline: none;
-      border-color: #2563eb;
-    }
-    .lw-textarea {
-      min-height: 110px;
-      resize: vertical;
-      line-height: 1.5;
-    }
-    .lw-btn-primary {
-      padding: 10px 20px;
-      border: 0;
-      border-radius: 10px;
-      background: #2563eb;
-      color: #fff;
-      font-size: 14.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .lw-btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-    .lw-btn-sec {
-      padding: 9px 14px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      background: #f8fafc;
-      color: #1e293b;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .lw-grid {
+
+    /* Trải rộng bằng khung bên ngoài */
+    .lw-unsent-layout {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 12px;
+      grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.85fr);
+      gap: 20px;
+      align-items: stretch;
+      width: 100%;
     }
-    .lw-letter {
-      background: #f8fafc;
-      border: 1.5px solid #e2e8f0;
-      border-left: 4px solid #2563eb;
-      border-radius: 12px;
-      padding: 12px 14px;
+
+    .lw-envelope-box {
+      width: 100%;
+      background: #FFF8FA;
+      color: #1F1229;
+      border: 3px solid var(--accent-rose);
+      border-radius: 14px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      box-shadow: 0 14px 32px rgba(15, 6, 22, 0.45);
     }
-    .lw-letter-top {
+
+    .lw-env-top {
       display: flex;
-      justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: #FFF5F7;
+      border-bottom: 2.5px solid #2B1738;
     }
-    .lw-to {
-      font-size: 15px;
+
+    .lw-abc-badge {
+      background: #2B1738;
+      color: #FFF5F7;
       font-weight: 800;
-      color: #1d4ed8;
+      font-size: 13px;
+      letter-spacing: 0.8px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      user-select: none;
+      flex-shrink: 0;
     }
-    .lw-time {
-      font-size: 12px;
-      color: #64748b;
+
+    .lw-to-prefix {
+      font-weight: 800;
+      font-size: 15px;
+      color: #2B1738;
+      white-space: nowrap;
+    }
+
+    .lw-env-recipient {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #88304E;
+    }
+
+    .lw-env-recipient::placeholder {
+      color: #B48A9E;
       font-weight: 600;
     }
-    .lw-body {
-      font-size: 14.5px;
-      line-height: 1.5;
-      color: #0f172a;
+
+    .lw-env-icon {
+      width: 38px;
+      height: 26px;
+      background: #2B1738;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFF5F7;
+      flex-shrink: 0;
+    }
+
+    .lw-env-canvas {
+      position: relative;
+      background: #311D3F;
+      color: #FFF5F7;
+      padding: 18px;
+      min-height: 310px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .lw-env-textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 230px;
+      border: 0;
+      outline: none;
+      resize: vertical;
+      background: transparent;
+      color: inherit;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.55;
+    }
+
+    .lw-env-textarea::placeholder {
+      color: currentColor;
+      opacity: 0.45;
+    }
+
+    .lw-selected-gif-wrap {
+      display: none;
+      position: relative;
+      width: fit-content;
+      max-width: 210px;
+      margin-top: 10px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .lw-selected-gif-wrap.show { display: block; }
+
+    .lw-selected-gif-wrap img {
+      display: block;
+      max-width: 100%;
+      max-height: 140px;
+      object-fit: cover;
+    }
+
+    .lw-remove-gif {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(24, 12, 33, 0.85);
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lw-remove-gif:hover { background: var(--accent-rose); }
+
+    .lw-env-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #FFF5F7;
+      border-top: 2.5px solid #2B1738;
+      color: #2B1738;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .lw-gif-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1.5px solid #88304E;
+      background: rgba(226, 62, 87, 0.12);
+      color: #88304E;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .lw-gif-mini-btn:hover, .lw-gif-mini-btn.active {
+      background: var(--accent-rose);
+      border-color: var(--accent-rose);
+      color: #fff;
+    }
+
+    .lw-env-tag {
+      letter-spacing: 0.3px;
+      color: #522546;
+    }
+
+    .lw-env-counter {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #88304E;
+    }
+
+    /* Bảng chọn màu dàn đều chiều rộng */
+    .lw-palette-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .lw-palette-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+      height: 100%;
+      align-content: space-between;
+    }
+
+    .lw-swatch {
+      width: 100%;
+      min-height: 40px;
+      height: 100%;
+      border-radius: 8px;
+      border: 2.5px solid #1E0F29;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+      position: relative;
+      padding: 0;
+    }
+
+    .lw-swatch:hover {
+      transform: scale(1.04);
+    }
+
+    .lw-swatch.active {
+      transform: scale(1.05);
+      border-color: #FFFFFF;
+      box-shadow: 0 0 0 3px var(--accent-rose);
+      z-index: 2;
+    }
+
+    /* Thanh nút gửi rộng bằng khung bên ngoài */
+    .lw-submit-area {
+      width: 100%;
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lw-btn-submit-bar {
+      width: 100%;
+      padding: 14px 20px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-rose) 0%, #B82946 100%);
+      color: #fff;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(226, 62, 87, 0.38);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s;
+    }
+
+    .lw-btn-submit-bar:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(226, 62, 87, 0.55);
+      background: linear-gradient(135deg, var(--accent-rose-hover) 0%, #C72C4B 100%);
+    }
+
+    .lw-btn-submit-bar:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    #lw-feedback {
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    /* Ngăn kéo chọn GIF rộng bằng khung */
+    .lw-gif-drawer {
+      display: none;
+      width: 100%;
+      margin-top: 14px;
+      background: rgba(28, 15, 38, 0.94);
+      border: 1.5px solid rgba(226, 62, 87, 0.45);
+      border-radius: 14px;
+      padding: 12px;
+      animation: fadeUp 0.2s ease;
+    }
+
+    .lw-gif-drawer.open { display: block; }
+
+    .lw-gif-search-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(136, 48, 78, 0.7);
+      background: rgba(49, 29, 63, 0.85);
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-family: inherit;
+      margin-bottom: 9px;
+    }
+
+    .lw-gif-search-input:focus {
+      outline: none;
+      border-color: var(--accent-rose);
+    }
+
+    .lw-gif-tags {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+
+    .lw-gif-tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(136, 48, 78, 0.6);
+      background: rgba(82, 37, 70, 0.45);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .lw-gif-tag:hover, .lw-gif-tag.active {
+      background: var(--accent-wine);
+      border-color: var(--accent-rose);
+      color: #fff;
+    }
+
+    .lw-gif-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .lw-gif-item {
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+      background: rgba(82, 37, 70, 0.35);
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+
+    .lw-gif-item:hover { border-color: var(--accent-rose); }
+    .lw-gif-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Bảng tin thư đã gửi */
+    .lw-wall-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 16px 40px rgba(18, 8, 26, 0.45);
+    }
+
+    .lw-wall-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .lw-wall-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lw-count-pill {
+      background: rgba(226, 62, 87, 0.22);
+      color: #FF99AA;
+      border: 1px solid rgba(226, 62, 87, 0.4);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+
+    .lw-controls {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      max-width: 380px;
+      min-width: 240px;
+    }
+
+    .lw-search-input {
+      flex: 1;
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(136, 48, 78, 0.65);
+      background: rgba(36, 20, 48, 0.7);
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+
+    .lw-search-input:focus {
+      outline: none;
+      border-color: var(--accent-rose);
+    }
+
+    .lw-btn-sec {
+      padding: 9px 14px;
+      border: 1.5px solid rgba(136, 48, 78, 0.65);
+      border-radius: 10px;
+      background: rgba(49, 29, 63, 0.75);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lw-btn-sec:hover {
+      border-color: var(--accent-rose);
+      color: #fff;
+    }
+
+    .lw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 18px;
+    }
+
+    .lw-post-card {
+      border: 2.5px solid #1E0F29;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(15, 6, 22, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: fadeUp 0.35s ease backwards;
+    }
+
+    .lw-post-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 30px rgba(15, 6, 22, 0.6);
+    }
+
+    .lw-post-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      background: #FFF5F7;
+      border-bottom: 2px solid #1E0F29;
+      color: #2B1738;
+    }
+
+    .lw-post-to {
+      font-size: 14px;
+      font-weight: 800;
+      color: #88304E;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lw-post-to span {
+      color: #2B1738;
+    }
+
+    .lw-post-mini-env {
+      width: 26px;
+      height: 18px;
+      background: #2B1738;
+      color: #FFF5F7;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .lw-post-body-wrap {
+      padding: 14px;
+      min-height: 190px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .lw-post-text {
+      font-size: 15.5px;
+      font-weight: 500;
+      line-height: 1.55;
       white-space: pre-wrap;
       word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 6;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .lw-post-gif {
+      width: 100%;
+      max-height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1.5px solid rgba(0, 0, 0, 0.15);
+    }
+
+    .lw-post-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 11px;
+      background: #FFF5F7;
+      border-top: 2px solid #1E0F29;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #522546;
+    }
+
+    .lw-status-box {
+      grid-column: 1 / -1;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      background: rgba(36, 20, 48, 0.45);
+      border: 1px dashed rgba(136, 48, 78, 0.5);
+      border-radius: 14px;
+      font-size: 14.5px;
+    }
+
+    /* Modal đọc thư toàn văn */
+    .lw-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 9, 26, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+
+    .lw-modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .lw-modal-envelope {
+      width: 100%;
+      max-width: 560px;
+      max-height: 86vh;
+      border: 3px solid var(--accent-rose);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .lw-modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #FFF5F7;
+      border-bottom: 2.5px solid #2B1738;
+      color: #2B1738;
+    }
+
+    .lw-modal-close {
+      background: #2B1738;
+      border: 0;
+      color: #FFF5F7;
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .lw-modal-close:hover { background: var(--accent-rose); }
+
+    .lw-modal-scroll {
+      padding: 20px;
+      overflow-y: auto;
+      min-height: 220px;
+    }
+
+    .lw-modal-text {
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .lw-modal-gif {
+      width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      border-radius: 10px;
+      margin-top: 14px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 780px) {
+      .lw-unsent-layout {
+        grid-template-columns: 1fr;
+      }
+      .lw-palette-grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+      }
+      .lw-swatch {
+        min-height: 36px;
+        height: 36px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .lw-stage, .lw-wall-card { padding: 16px 14px; }
+      .lw-palette-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
     }
   </style>
 </head>
 <body>
   <div id="letter-wall-root">
-    <div class="lw-card">
-      <h2 class="lw-title">Viết thư ẩn danh</h2>
-      <p class="lw-sub">Chỉ điền tên người nhận và nội dung. Khi đăng lên bảng tin, chỉ hiện người nhận và lá thư — không hiện người gửi.</p>
+    <header class="lw-header">
+      <h1 class="lw-main-title">Hộp Thư Ẩn Danh</h1>
+      <p class="lw-main-sub">Chọn một màu sắc hoặc dải gradient cho tâm trạng của bạn, viết lời nhắn và gửi đi mà không để lại danh tính.</p>
+    </header>
 
-      <form id="lw-form" style="display:flex;flex-direction:column;gap:12px;">
-        <div>
-          <label class="lw-label" for="lw-recipient">Gửi tới</label>
-          <input id="lw-recipient" class="lw-input" type="text" maxlength="80" required placeholder="Tên hoặc biệt danh người nhận...">
-        </div>
+    <section class="lw-stage">
+      <form id="lw-form">
+        <div class="lw-unsent-layout">
+          <div class="lw-envelope-box">
+            <div class="lw-env-top">
+              <span class="lw-abc-badge">ABC</span>
+              <span class="lw-to-prefix">Gửi tới:</span>
+              <input id="lw-recipient" class="lw-env-recipient" type="text" maxlength="80" required placeholder="Tên người nhận...">
+              <div class="lw-env-icon" aria-hidden="true">
+                <svg width="20" height="14" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="1" y="1" width="22" height="14" rx="1"/>
+                  <path d="M1 1l11 8 11-8"/>
+                </svg>
+              </div>
+            </div>
 
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-            <label class="lw-label" for="lw-message" style="margin:0;">Nội dung thư</label>
-            <span id="lw-counter" style="font-size:12px;color:#64748b;font-weight:600;">0 / 1000</span>
+            <div id="lw-env-canvas" class="lw-env-canvas">
+              <textarea id="lw-message" class="lw-env-textarea" maxlength="60000" required placeholder="Viết lời nhắn của bạn tại đây..."></textarea>
+
+              <div id="lw-selected-gif-wrap" class="lw-selected-gif-wrap">
+                <img id="lw-selected-gif-img" src="" alt="GIF đã chọn">
+                <button type="button" id="lw-remove-gif" class="lw-remove-gif" title="Xóa GIF">&times;</button>
+              </div>
+            </div>
+
+            <div class="lw-env-bottom">
+              <button type="button" id="lw-gif-btn" class="lw-gif-mini-btn">+ GIF</button>
+              <span class="lw-env-tag">#hopthuandanh</span>
+              <span id="lw-counter" class="lw-env-counter">0 / 60000</span>
+            </div>
           </div>
-          <textarea id="lw-message" class="lw-textarea" maxlength="1000" required placeholder="Viết thư tại đây..."></textarea>
+
+          <div class="lw-palette-panel">
+            <div id="lw-palette-grid" class="lw-palette-grid" aria-label="Chọn màu nền lá thư"></div>
+          </div>
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <div id="lw-feedback" style="font-size:13.5px;font-weight:700;color:#15803d;"></div>
-          <button id="lw-submit" class="lw-btn-primary" type="submit">Đăng thư</button>
+        <div id="lw-gif-drawer" class="lw-gif-drawer">
+          <input type="text" id="lw-gif-query" class="lw-gif-search-input" placeholder="Tìm GIF (vd: yêu, ôm, xin lỗi, mèo, khóc...)">
+          <div class="lw-gif-tags" id="lw-gif-tags">
+            <button type="button" class="lw-gif-tag active" data-q="">Thịnh hành</button>
+            <button type="button" class="lw-gif-tag" data-q="love heart">Thả tim</button>
+            <button type="button" class="lw-gif-tag" data-q="hug">Ôm cái</button>
+            <button type="button" class="lw-gif-tag" data-q="cute cat">Mèo cute</button>
+            <button type="button" class="lw-gif-tag" data-q="sorry">Xin lỗi</button>
+            <button type="button" class="lw-gif-tag" data-q="thank you">Cảm ơn</button>
+            <button type="button" class="lw-gif-tag" data-q="cry sad">Buồn</button>
+          </div>
+          <div id="lw-gif-results" class="lw-gif-results"></div>
+        </div>
+
+        <div class="lw-submit-area">
+          <button id="lw-submit" class="lw-btn-submit-bar" type="submit">Gửi Lá Thư Của Bạn</button>
+          <div id="lw-feedback"></div>
         </div>
       </form>
-    </div>
+    </section>
 
-    <div class="lw-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-        <div style="font-size:17px;font-weight:800;color:#0f172a;">
-          Thư đã đăng (<span id="lw-count">0</span>)
+    <section class="lw-wall-card">
+      <div class="lw-wall-header">
+        <div class="lw-wall-title">
+          Thư đã gửi <span id="lw-count" class="lw-count-pill">0</span>
         </div>
-        <div style="display:flex;gap:8px;flex:1;max-width:340px;">
-          <input id="lw-search" class="lw-input" type="search" placeholder="Tìm theo tên người nhận..." style="padding:8px 11px;font-size:13.5px;">
+
+        <div class="lw-controls">
+          <input id="lw-search" class="lw-search-input" type="search" placeholder="Tìm tên người nhận...">
           <button id="lw-reload" class="lw-btn-sec" type="button">Tải lại</button>
         </div>
       </div>
 
       <div id="lw-list" class="lw-grid">
-        <div style="color:#64748b;font-size:14px;">Đang tải thư...</div>
+        <div class="lw-status-box">Đang mở hộp thư...</div>
+      </div>
+    </section>
+  </div>
+
+  <div id="lw-modal-backdrop" class="lw-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="lw-modal-envelope">
+      <div class="lw-modal-top">
+        <div style="font-weight:800;font-size:15px;">
+          Gửi tới: <span id="lw-modal-to" style="color:#88304E;"></span>
+        </div>
+        <button id="lw-modal-close" class="lw-modal-close" type="button" aria-label="Đóng">&times;</button>
+      </div>
+      <div id="lw-modal-scroll" class="lw-modal-scroll">
+        <div id="lw-modal-text" class="lw-modal-text"></div>
+        <img id="lw-modal-gif" class="lw-modal-gif" src="" alt="" style="display:none;">
+      </div>
+      <div class="lw-post-bottom">
+        <span>#hopthuandanh</span>
+        <span id="lw-modal-time"></span>
       </div>
     </div>
   </div>
@@ -174,13 +836,41 @@
   <script>
   (function () {
     const MAIL_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwgO5Jba2WXQGUny7JAQ8GsA5xbElwE8rL6gRLHq6M00JRiNQAj4mWxQhHfVOpTEOca/exec";
+    const GIPHY_API_KEY = "PIdfRS5iXtf6sXvipRoVWXsr5bD01TBo";
+    const MAX_MESSAGE_LEN = 60000;
+    const LONG_MSG_THRESHOLD = 3500;
     const COOLDOWN_MS = 5000;
+
+    // 24 màu đơn sắc + 8 màu gradient (tổng 32 ô = 4 cột x 8 hàng vừa khít chiều cao khung thư)
+    const PALETTE_COLORS = [
+      "#311D3F", "#522546", "#88304E", "#E23E57",
+      "#FFF5F7", "#FFD6E0", "#FF8FA0", "#C9184A",
+      "#1A1423", "#3D314A", "#684756", "#96705B",
+      "#F4A261", "#FFF3B0", "#E6CCB2", "#DDB892",
+      "#90E0EF", "#48CAE4", "#0077B6", "#1D3557",
+      "#B7E4C7", "#74C69D", "#40916C", "#2D6A4F",
+      "linear-gradient(135deg, #311D3F 0%, #E23E57 100%)",
+      "linear-gradient(135deg, #522546 0%, #88304E 50%, #E23E57 100%)",
+      "linear-gradient(135deg, #22122C 0%, #522546 100%)",
+      "linear-gradient(135deg, #FF758F 0%, #FFCCD5 100%)",
+      "linear-gradient(135deg, #F4A261 0%, #E23E57 100%)",
+      "linear-gradient(135deg, #90E0EF 0%, #C77DFF 100%)",
+      "linear-gradient(135deg, #B7E4C7 0%, #FFF3B0 100%)",
+      "linear-gradient(135deg, #3C096C 0%, #E23E57 100%)"
+    ];
+
+    let selectedColor = PALETTE_COLORS[0];
     let lastPostTime = 0;
     let cbSeq = 0;
+    let currentLetters = [];
+    let selectedGifUrl = "";
+    let gifLoadedOnce = false;
 
     const form = document.getElementById("lw-form");
     const recipientEl = document.getElementById("lw-recipient");
     const messageEl = document.getElementById("lw-message");
+    const envCanvasEl = document.getElementById("lw-env-canvas");
+    const paletteGridEl = document.getElementById("lw-palette-grid");
     const counterEl = document.getElementById("lw-counter");
     const feedbackEl = document.getElementById("lw-feedback");
     const submitEl = document.getElementById("lw-submit");
@@ -188,6 +878,23 @@
     const reloadEl = document.getElementById("lw-reload");
     const listEl = document.getElementById("lw-list");
     const countEl = document.getElementById("lw-count");
+
+    const gifBtn = document.getElementById("lw-gif-btn");
+    const gifDrawer = document.getElementById("lw-gif-drawer");
+    const gifQueryEl = document.getElementById("lw-gif-query");
+    const gifTagsEl = document.getElementById("lw-gif-tags");
+    const gifResultsEl = document.getElementById("lw-gif-results");
+    const selectedGifWrap = document.getElementById("lw-selected-gif-wrap");
+    const selectedGifImg = document.getElementById("lw-selected-gif-img");
+    const removeGifBtn = document.getElementById("lw-remove-gif");
+
+    const modalBackdrop = document.getElementById("lw-modal-backdrop");
+    const modalTo = document.getElementById("lw-modal-to");
+    const modalTime = document.getElementById("lw-modal-time");
+    const modalScroll = document.getElementById("lw-modal-scroll");
+    const modalText = document.getElementById("lw-modal-text");
+    const modalGif = document.getElementById("lw-modal-gif");
+    const modalClose = document.getElementById("lw-modal-close");
 
     function escapeText(text) {
       return String(text || "")
@@ -198,10 +905,168 @@
         .replace(/'/g, "&#39;");
     }
 
+    function isSafeUrl(url) {
+      return /^https?:\/\/.+/i.test(String(url || "").trim());
+    }
+
+    function normalizeBackground(val) {
+      const s = String(val || "").trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toUpperCase();
+      if (/^linear-gradient\([0-9a-zA-Zdeg.,\s#%()-]+\)$/i.test(s)) return s;
+      return "#311D3F";
+    }
+
+    function hexLuminance(hex) {
+      const clean = hex.replace("#", "");
+      const r = parseInt(clean.substring(0, 2), 16);
+      const g = parseInt(clean.substring(2, 4), 16);
+      const b = parseInt(clean.substring(4, 6), 16);
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    }
+
+    function getContrastTextColor(bgVal) {
+      const bg = normalizeBackground(bgVal);
+      if (bg.startsWith("#")) {
+        return hexLuminance(bg) > 0.62 ? "#1E0F29" : "#FFF5F7";
+      }
+      const hexMatches = bg.match(/#[0-9a-fA-F]{6}/g) || [];
+      if (!hexMatches.length) return "#FFF5F7";
+      const avgLum = hexMatches.reduce(function (acc, h) {
+        return acc + hexLuminance(h);
+      }, 0) / hexMatches.length;
+      return avgLum > 0.62 ? "#1E0F29" : "#FFF5F7";
+    }
+
+    function applyComposerColor(bgVal) {
+      selectedColor = normalizeBackground(bgVal);
+      envCanvasEl.style.background = selectedColor;
+      envCanvasEl.style.color = getContrastTextColor(selectedColor);
+      paletteGridEl.querySelectorAll(".lw-swatch").forEach(function (btn, idx) {
+        btn.classList.toggle("active", PALETTE_COLORS[idx] === selectedColor);
+      });
+    }
+
+    paletteGridEl.innerHTML = PALETTE_COLORS.map(function (c, i) {
+      const label = c.startsWith("linear-gradient") ? "Gradient" : c;
+      return '<button type="button" class="lw-swatch' + (i === 0 ? ' active' : '') + '" style="background:' + c + ';" title="' + label + '"></button>';
+    }).join("");
+
+    paletteGridEl.querySelectorAll(".lw-swatch").forEach(function (btn, idx) {
+      btn.addEventListener("click", function () {
+        applyComposerColor(PALETTE_COLORS[idx]);
+      });
+    });
+
+    applyComposerColor(selectedColor);
+
     function showFeedback(msg, isError) {
       feedbackEl.textContent = msg;
-      feedbackEl.style.color = isError ? "#b91c1c" : "#15803d";
+      feedbackEl.style.color = isError ? "#FF8FA0" : "#6EE7B7";
     }
+
+    async function fetchGifs(query) {
+      gifResultsEl.innerHTML = '<div style="grid-column:1/-1;padding:16px;text-align:center;font-size:13px;color:var(--text-dim);">Đang tải GIF...</div>';
+      const q = String(query || "").trim();
+      const endpoint = q
+        ? "https://api.giphy.com/v1/gifs/search?api_key=" + encodeURIComponent(GIPHY_API_KEY) + "&q=" + encodeURIComponent(q) + "&limit=18&rating=pg-13"
+        : "https://api.giphy.com/v1/gifs/trending?api_key=" + encodeURIComponent(GIPHY_API_KEY) + "&limit=18&rating=pg-13";
+
+      try {
+        const res = await fetch(endpoint);
+        const json = await res.json();
+        const list = (json && json.data) || [];
+        if (!list.length) {
+          gifResultsEl.innerHTML = '<div style="grid-column:1/-1;padding:16px;text-align:center;font-size:13px;color:var(--text-dim);">Không tìm thấy GIF nào.</div>';
+          return;
+        }
+        gifResultsEl.innerHTML = list.map(function (g) {
+          const thumb = g.images && g.images.fixed_width_small ? g.images.fixed_width_small.url : g.images.fixed_width.url;
+          const full = g.images && g.images.fixed_width ? g.images.fixed_width.url : thumb;
+          return '<div class="lw-gif-item" data-url="' + escapeText(full) + '"><img src="' + escapeText(thumb) + '" loading="lazy" alt="GIF"></div>';
+        }).join("");
+      } catch (e) {
+        gifResultsEl.innerHTML = '<div style="grid-column:1/-1;padding:16px;text-align:center;font-size:13px;color:#FF8FA0;">Lỗi tải kho GIF.</div>';
+      }
+    }
+
+    gifBtn.addEventListener("click", function () {
+      const willOpen = !gifDrawer.classList.contains("open");
+      gifDrawer.classList.toggle("open", willOpen);
+      gifBtn.classList.toggle("active", willOpen);
+      if (willOpen && !gifLoadedOnce) {
+        gifLoadedOnce = true;
+        fetchGifs("");
+      }
+      if (willOpen) gifQueryEl.focus();
+    });
+
+    let gifTimer = null;
+    gifQueryEl.addEventListener("input", function () {
+      clearTimeout(gifTimer);
+      gifTimer = setTimeout(function () {
+        gifTagsEl.querySelectorAll(".lw-gif-tag").forEach(function (t) { t.classList.remove("active"); });
+        fetchGifs(gifQueryEl.value);
+      }, 300);
+    });
+
+    gifTagsEl.addEventListener("click", function (e) {
+      const tag = e.target.closest(".lw-gif-tag");
+      if (!tag) return;
+      gifTagsEl.querySelectorAll(".lw-gif-tag").forEach(function (t) { t.classList.remove("active"); });
+      tag.classList.add("active");
+      const q = tag.getAttribute("data-q") || "";
+      gifQueryEl.value = q;
+      fetchGifs(q);
+    });
+
+    gifResultsEl.addEventListener("click", function (e) {
+      const item = e.target.closest(".lw-gif-item");
+      if (!item) return;
+      const url = item.getAttribute("data-url") || "";
+      if (!isSafeUrl(url)) return;
+
+      selectedGifUrl = url;
+      selectedGifImg.src = url;
+      selectedGifWrap.classList.add("show");
+      gifDrawer.classList.remove("open");
+      gifBtn.classList.remove("active");
+    });
+
+    removeGifBtn.addEventListener("click", function () {
+      selectedGifUrl = "";
+      selectedGifImg.src = "";
+      selectedGifWrap.classList.remove("show");
+    });
+
+    function openLetterModal(item) {
+      const bg = normalizeBackground(item.color);
+      modalTo.textContent = item.recipient || "";
+      modalTime.textContent = item.time || "";
+      modalText.textContent = item.message || "";
+      modalScroll.style.background = bg;
+      modalScroll.style.color = getContrastTextColor(bg);
+
+      if (isSafeUrl(item.gif)) {
+        modalGif.src = item.gif;
+        modalGif.style.display = "block";
+      } else {
+        modalGif.src = "";
+        modalGif.style.display = "none";
+      }
+      modalBackdrop.classList.add("open");
+    }
+
+    function closeLetterModal() {
+      modalBackdrop.classList.remove("open");
+    }
+
+    modalClose.addEventListener("click", closeLetterModal);
+    modalBackdrop.addEventListener("click", function (e) {
+      if (e.target === modalBackdrop) closeLetterModal();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeLetterModal();
+    });
 
     function callJsonp(paramsObj, timeoutMs) {
       return new Promise(function (resolve, reject) {
@@ -214,7 +1079,7 @@
           done = true;
           cleanup();
           reject(new Error("Hết thời gian chờ phản hồi từ máy chủ."));
-        }, timeoutMs || 12000);
+        }, timeoutMs || 15000);
 
         function cleanup() {
           clearTimeout(timer);
@@ -233,7 +1098,7 @@
           if (done) return;
           done = true;
           cleanup();
-          reject(new Error("Không tải được script phản hồi từ Apps Script."));
+          reject(new Error("Không tải được dữ liệu từ máy chủ."));
         };
 
         const query = Object.keys(paramsObj).map(function (k) {
@@ -245,45 +1110,85 @@
       });
     }
 
+    async function createLetterSmart(payload) {
+      const msgLen = String(payload.message || "").length;
+      if (msgLen <= LONG_MSG_THRESHOLD) {
+        return await callJsonp(payload, 15000);
+      }
+
+      await fetch(MAIL_WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+
+      await new Promise(function (r) { setTimeout(r, 1200); });
+      return { ok: true };
+    }
+
     messageEl.addEventListener("input", function () {
-      counterEl.textContent = messageEl.value.length + " / 1000";
+      counterEl.textContent = messageEl.value.length + " / " + MAX_MESSAGE_LEN;
     });
 
     function renderList(items) {
-      const arr = Array.isArray(items) ? items : [];
-      countEl.textContent = String(arr.length);
+      currentLetters = Array.isArray(items) ? items : [];
+      countEl.textContent = String(currentLetters.length);
 
-      if (!arr.length) {
-        listEl.innerHTML = '<div style="grid-column:1/-1;padding:20px;text-align:center;color:#64748b;background:#f8fafc;border-radius:12px;">Chưa có lá thư nào.</div>';
+      if (!currentLetters.length) {
+        listEl.innerHTML = '<div class="lw-status-box">Chưa tìm thấy lá thư nào phù hợp. Hãy là người đầu tiên gửi lời nhắn nhé!</div>';
         return;
       }
 
-      listEl.innerHTML = arr.map(function (item) {
+      listEl.innerHTML = currentLetters.map(function (item, idx) {
+        const bg = normalizeBackground(item.color);
+        const fg = getContrastTextColor(bg);
+        const gifHtml = isSafeUrl(item.gif)
+          ? '<img class="lw-post-gif" src="' + escapeText(item.gif) + '" loading="lazy" alt="GIF đính kèm">'
+          : '';
         return (
-          '<article class="lw-letter">' +
-            '<div class="lw-letter-top">' +
-              '<span class="lw-to">Gửi tới: ' + escapeText(item.recipient) + '</span>' +
-              '<span class="lw-time">' + escapeText(item.time) + '</span>' +
+          '<article class="lw-post-card" data-idx="' + idx + '" style="animation-delay:' + Math.min(idx * 0.04, 0.4) + 's">' +
+            '<div class="lw-post-top">' +
+              '<div class="lw-post-to"><span>Gửi tới:</span> ' + escapeText(item.recipient) + '</div>' +
+              '<div class="lw-post-mini-env">' +
+                '<svg width="14" height="10" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="1" width="22" height="14" rx="1"/><path d="M1 1l11 8 11-8"/></svg>' +
+              '</div>' +
             '</div>' +
-            '<div class="lw-body">' + escapeText(item.message) + '</div>' +
+            '<div class="lw-post-body-wrap" style="background:' + bg + ';color:' + fg + ';">' +
+              '<div class="lw-post-text">' + escapeText(item.message) + '</div>' +
+              gifHtml +
+            '</div>' +
+            '<div class="lw-post-bottom">' +
+              '<span>#hopthuandanh</span>' +
+              '<span>' + escapeText(item.time) + '</span>' +
+            '</div>' +
           '</article>'
         );
       }).join("");
     }
 
+    listEl.addEventListener("click", function (e) {
+      const card = e.target.closest(".lw-post-card");
+      if (!card) return;
+      const idx = Number(card.getAttribute("data-idx"));
+      if (currentLetters[idx]) {
+        openLetterModal(currentLetters[idx]);
+      }
+    });
+
     async function loadLetters() {
       const q = searchEl.value.trim();
-      listEl.innerHTML = '<div style="grid-column:1/-1;color:#64748b;font-size:14px;">Đang tải thư...</div>';
+      listEl.innerHTML = '<div class="lw-status-box">Đang tải những lá thư...</div>';
 
       try {
-        const data = await callJsonp({ action: "list", recipient: q });
+        const data = await callJsonp({ action: "list", recipient: q }, 20000);
         if (!data || !data.ok) {
-          listEl.innerHTML = '<div style="grid-column:1/-1;color:#b91c1c;font-weight:700;">' + escapeText((data && data.error) || "Không tải được thư.") + '</div>';
+          listEl.innerHTML = '<div class="lw-status-box" style="color:#FF8FA0;">' + escapeText((data && data.error) || "Không tải được thư.") + '</div>';
           return;
         }
         renderList(data.letters);
       } catch (err) {
-        listEl.innerHTML = '<div style="grid-column:1/-1;color:#b91c1c;font-weight:700;">Lỗi tải thư: ' + escapeText(err && err.message ? err.message : "Lỗi kết nối") + '</div>';
+        listEl.innerHTML = '<div class="lw-status-box" style="color:#FF8FA0;">Lỗi tải thư: ' + escapeText(err && err.message ? err.message : "Lỗi kết nối") + '</div>';
       }
     }
 
@@ -293,39 +1198,48 @@
       const now = Date.now();
       if (now - lastPostTime < COOLDOWN_MS) {
         const wait = Math.ceil((COOLDOWN_MS - (now - lastPostTime)) / 1000);
-        return showFeedback("Đợi " + wait + "s nữa rồi hãy đăng thư tiếp.", true);
+        return showFeedback("Vui lòng đợi " + wait + "s nữa trước khi gửi lá thư tiếp theo.", true);
       }
 
       const recipient = recipientEl.value.trim();
       const message = messageEl.value.trim();
       if (!recipient || !message) {
-        return showFeedback("Nhập đủ tên người nhận và nội dung thư.", true);
+        return showFeedback("Hãy nhập đầy đủ tên người nhận và nội dung thư.", true);
       }
 
       submitEl.disabled = true;
-      submitEl.textContent = "Đang đăng...";
-      showFeedback("Đang gửi thư...", false);
+      submitEl.textContent = "Đang gửi...";
+      showFeedback("Đang gửi thư lên bảng tin...", false);
 
       try {
-        const data = await callJsonp({
+        const payload = {
           action: "create",
           recipient: recipient,
-          message: message
-        });
+          message: message,
+          color: selectedColor
+        };
+        if (selectedGifUrl) {
+          payload.gif = selectedGifUrl;
+        }
+
+        const data = await createLetterSmart(payload);
         if (!data || !data.ok) {
           showFeedback((data && data.error) || "Không đăng được thư.", true);
         } else {
           lastPostTime = Date.now();
           messageEl.value = "";
-          counterEl.textContent = "0 / 1000";
-          showFeedback("Đã đăng thư gửi tới " + recipient + ".", false);
+          counterEl.textContent = "0 / " + MAX_MESSAGE_LEN;
+          selectedGifUrl = "";
+          selectedGifImg.src = "";
+          selectedGifWrap.classList.remove("show");
+          showFeedback("Đã gửi thư ẩn danh tới " + recipient + "!", false);
           await loadLetters();
         }
       } catch (err) {
         showFeedback("Lỗi gửi thư: " + (err && err.message ? err.message : "Lỗi kết nối"), true);
       } finally {
         submitEl.disabled = false;
-        submitEl.textContent = "Đăng thư";
+        submitEl.textContent = "Gửi Lá Thư Của Bạn";
       }
     });
 
