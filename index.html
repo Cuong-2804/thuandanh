@@ -173,10 +173,10 @@
 
   <script>
   (function () {
-    // Thay đúng link https://script.google.com/macros/s/.../exec của dự án guithuandanh:
     const MAIL_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwgO5Jba2WXQGUny7JAQ8GsA5xbElwE8rL6gRLHq6M00JRiNQAj4mWxQhHfVOpTEOca/exec";
     const COOLDOWN_MS = 5000;
     let lastPostTime = 0;
+    let cbSeq = 0;
 
     const form = document.getElementById("lw-form");
     const recipientEl = document.getElementById("lw-recipient");
@@ -203,18 +203,46 @@
       feedbackEl.style.color = isError ? "#b91c1c" : "#15803d";
     }
 
-    function getValidApiUrl() {
-      const url = String(MAIL_WEB_APP_URL || "").trim();
-      if (!url || url.indexOf("DAN_LINK_WEB_APP") === 0) {
-        return { err: "Bạn chưa dán link Web App (/exec) vào biến MAIL_WEB_APP_URL!" };
-      }
-      if (url.indexOf("script.googleusercontent.com") !== -1) {
-        return { err: "Đang dùng link redirect (googleusercontent.com). Hãy dùng link gốc https://script.google.com/macros/s/.../exec!" };
-      }
-      if (url.indexOf("/exec") === -1) {
-        return { err: "Link Web App phải kết thúc bằng /exec!" };
-      }
-      return { url: url };
+    function callJsonp(paramsObj, timeoutMs) {
+      return new Promise(function (resolve, reject) {
+        const cbName = "__lwCb_" + Date.now() + "_" + (++cbSeq);
+        const script = document.createElement("script");
+        let done = false;
+
+        const timer = setTimeout(function () {
+          if (done) return;
+          done = true;
+          cleanup();
+          reject(new Error("Hết thời gian chờ phản hồi từ máy chủ."));
+        }, timeoutMs || 12000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function (data) {
+          if (done) return;
+          done = true;
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = function () {
+          if (done) return;
+          done = true;
+          cleanup();
+          reject(new Error("Không tải được script phản hồi từ Apps Script."));
+        };
+
+        const query = Object.keys(paramsObj).map(function (k) {
+          return encodeURIComponent(k) + "=" + encodeURIComponent(paramsObj[k]);
+        }).join("&");
+
+        script.src = MAIL_WEB_APP_URL + "?" + query + "&callback=" + encodeURIComponent(cbName) + "&_=" + Date.now();
+        document.body.appendChild(script);
+      });
     }
 
     messageEl.addEventListener("input", function () {
@@ -244,33 +272,23 @@
     }
 
     async function loadLetters() {
-      const check = getValidApiUrl();
-      if (check.err) {
-        listEl.innerHTML = '<div style="grid-column:1/-1;color:#b91c1c;font-weight:700;">' + escapeText(check.err) + '</div>';
-        return;
-      }
-
-      const q = encodeURIComponent(searchEl.value.trim());
+      const q = searchEl.value.trim();
       listEl.innerHTML = '<div style="grid-column:1/-1;color:#64748b;font-size:14px;">Đang tải thư...</div>';
 
       try {
-        const url = check.url + "?action=list&recipient=" + q + "&_=" + Date.now();
-        const res = await fetch(url, { method: "GET", redirect: "follow" });
-        const data = await res.json();
+        const data = await callJsonp({ action: "list", recipient: q });
         if (!data || !data.ok) {
           listEl.innerHTML = '<div style="grid-column:1/-1;color:#b91c1c;font-weight:700;">' + escapeText((data && data.error) || "Không tải được thư.") + '</div>';
           return;
         }
         renderList(data.letters);
       } catch (err) {
-        listEl.innerHTML = '<div style="grid-column:1/-1;color:#b91c1c;font-weight:700;">Lỗi tải thư: ' + escapeText(err && err.message ? err.message : "Failed to fetch") + '</div>';
+        listEl.innerHTML = '<div style="grid-column:1/-1;color:#b91c1c;font-weight:700;">Lỗi tải thư: ' + escapeText(err && err.message ? err.message : "Lỗi kết nối") + '</div>';
       }
     }
 
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
-      const check = getValidApiUrl();
-      if (check.err) return showFeedback(check.err, true);
 
       const now = Date.now();
       if (now - lastPostTime < COOLDOWN_MS) {
@@ -289,12 +307,11 @@
       showFeedback("Đang gửi thư...", false);
 
       try {
-        const url = check.url +
-          "?action=create&recipient=" + encodeURIComponent(recipient) +
-          "&message=" + encodeURIComponent(message) +
-          "&_=" + Date.now();
-        const res = await fetch(url, { method: "GET", redirect: "follow" });
-        const data = await res.json();
+        const data = await callJsonp({
+          action: "create",
+          recipient: recipient,
+          message: message
+        });
         if (!data || !data.ok) {
           showFeedback((data && data.error) || "Không đăng được thư.", true);
         } else {
@@ -305,7 +322,7 @@
           await loadLetters();
         }
       } catch (err) {
-        showFeedback("Lỗi gửi thư: " + (err && err.message ? err.message : "Failed to fetch"), true);
+        showFeedback("Lỗi gửi thư: " + (err && err.message ? err.message : "Lỗi kết nối"), true);
       } finally {
         submitEl.disabled = false;
         submitEl.textContent = "Đăng thư";
