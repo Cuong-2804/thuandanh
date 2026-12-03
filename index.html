@@ -1,0 +1,296 @@
+<div id="letter-wall-root" style="width:100%;max-width:920px;margin:0 auto;padding:14px;box-sizing:border-box;font-family:'Segoe UI',Roboto,sans-serif;color:#0f172a;">
+  <style>
+    #letter-wall-root * { box-sizing: border-box; }
+    .lw-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      margin-bottom: 14px;
+    }
+    .lw-title {
+      margin: 0 0 4px 0;
+      font-size: 21px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+    .lw-sub {
+      margin: 0 0 14px 0;
+      font-size: 13.5px;
+      color: #475569;
+    }
+    .lw-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #1e293b;
+    }
+    .lw-input, .lw-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fff;
+    }
+    .lw-input:focus, .lw-textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+    .lw-textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .lw-btn-primary {
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lw-btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .lw-btn-sec {
+      padding: 9px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .lw-letter {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-left: 4px solid #2563eb;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .lw-letter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .lw-to {
+      font-size: 15px;
+      font-weight: 800;
+      color: #1d4ed8;
+    }
+    .lw-time {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .lw-body {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: #0f172a;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+
+  <div class="lw-card">
+    <h2 class="lw-title">Viết thư ẩn danh</h2>
+    <p class="lw-sub">Chỉ điền tên người nhận và nội dung. Khi đăng lên bảng tin, chỉ hiện người nhận và lá thư — không hiện người gửi.</p>
+
+    <form id="lw-form" style="display:flex;flex-direction:column;gap:12px;">
+      <div>
+        <label class="lw-label" for="lw-recipient">Gửi tới</label>
+        <input id="lw-recipient" class="lw-input" type="text" maxlength="80" required placeholder="Tên hoặc biệt danh người nhận...">
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <label class="lw-label" for="lw-message" style="margin:0;">Nội dung thư</label>
+          <span id="lw-counter" style="font-size:12px;color:#64748b;font-weight:600;">0 / 1000</span>
+        </div>
+        <textarea id="lw-message" class="lw-textarea" maxlength="1000" required placeholder="Viết thư tại đây..."></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div id="lw-feedback" style="font-size:13.5px;font-weight:700;color:#15803d;"></div>
+        <button id="lw-submit" class="lw-btn-primary" type="submit">Đăng thư</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="lw-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+      <div style="font-size:17px;font-weight:800;color:#0f172a;">
+        Thư đã đăng (<span id="lw-count">0</span>)
+      </div>
+      <div style="display:flex;gap:8px;flex:1;max-width:340px;">
+        <input id="lw-search" class="lw-input" type="search" placeholder="Tìm theo tên người nhận..." style="padding:8px 11px;font-size:13.5px;">
+        <button id="lw-reload" class="lw-btn-sec" type="button">Tải lại</button>
+      </div>
+    </div>
+
+    <div id="lw-list" class="lw-grid">
+      <div style="color:#64748b;font-size:14px;">Đang tải thư...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Thay link này bằng URL Web App của dự án Apps Script mới dành riêng cho Hộp Thư
+  const MAIL_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwgO5Jba2WXQGUny7JAQ8GsA5xbElwE8rL6gRLHq6M00JRiNQAj4mWxQhHfVOpTEOca/exec";
+  const COOLDOWN_MS = 8000;
+  let lastPostTime = 0;
+
+  const form = document.getElementById("lw-form");
+  const recipientEl = document.getElementById("lw-recipient");
+  const messageEl = document.getElementById("lw-message");
+  const counterEl = document.getElementById("lw-counter");
+  const feedbackEl = document.getElementById("lw-feedback");
+  const submitEl = document.getElementById("lw-submit");
+  const searchEl = document.getElementById("lw-search");
+  const reloadEl = document.getElementById("lw-reload");
+  const listEl = document.getElementById("lw-list");
+  const countEl = document.getElementById("lw-count");
+
+  function escapeText(text) {
+    return String(text || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function showFeedback(msg, isError) {
+    feedbackEl.textContent = msg;
+    feedbackEl.style.color = isError ? "#b91c1c" : "#15803d";
+  }
+
+  messageEl.addEventListener("input", function () {
+    counterEl.textContent = messageEl.value.length + " / 1000";
+  });
+
+  function renderList(items) {
+    const arr = Array.isArray(items) ? items : [];
+    countEl.textContent = String(arr.length);
+
+    if (!arr.length) {
+      listEl.innerHTML = '<div style="grid-column:1/-1;padding:20px;text-align:center;color:#64748b;background:#f8fafc;border-radius:12px;">Chưa có lá thư nào.</div>';
+      return;
+    }
+
+    listEl.innerHTML = arr.map(function (item) {
+      return (
+        '<article class="lw-letter">' +
+          '<div class="lw-letter-top">' +
+            '<span class="lw-to">Gửi tới: ' + escapeText(item.recipient) + '</span>' +
+            '<span class="lw-time">' + escapeText(item.time) + '</span>' +
+          '</div>' +
+          '<div class="lw-body">' + escapeText(item.message) + '</div>' +
+        '</article>'
+      );
+    }).join("");
+  }
+
+  async function loadLetters() {
+    if (!MAIL_WEB_APP_URL || MAIL_WEB_APP_URL.indexOf("DAN_LINK_WEB_APP_MOI") === 0) {
+      listEl.innerHTML = '<div style="grid-column:1/-1;color:#b91c1c;font-weight:700;">Bạn chưa điền MAIL_WEB_APP_URL của dự án thư mới.</div>';
+      return;
+    }
+
+    const q = encodeURIComponent(searchEl.value.trim());
+    listEl.innerHTML = '<div style="grid-column:1/-1;color:#64748b;font-size:14px;">Đang tải thư...</div>';
+
+    try {
+      const url = MAIL_WEB_APP_URL + "?action=list&recipient=" + q + "&_=" + Date.now();
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data || !data.ok) {
+        listEl.innerHTML = '<div style="grid-column:1/-1;color:#b91c1c;font-weight:700;">Không tải được danh sách thư.</div>';
+        return;
+      }
+      renderList(data.letters);
+    } catch (_) {
+      listEl.innerHTML = '<div style="grid-column:1/-1;color:#b91c1c;font-weight:700;">Lỗi kết nối khi tải thư.</div>';
+    }
+  }
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    if (!MAIL_WEB_APP_URL || MAIL_WEB_APP_URL.indexOf("DAN_LINK_WEB_APP_MOI") === 0) {
+      return showFeedback("Chưa cấu hình MAIL_WEB_APP_URL!", true);
+    }
+
+    const now = Date.now();
+    if (now - lastPostTime < COOLDOWN_MS) {
+      const wait = Math.ceil((COOLDOWN_MS - (now - lastPostTime)) / 1000);
+      return showFeedback("Đợi " + wait + "s nữa rồi hãy đăng thư tiếp.", true);
+    }
+
+    const recipient = recipientEl.value.trim();
+    const message = messageEl.value.trim();
+    if (!recipient || !message) {
+      return showFeedback("Nhập đủ tên người nhận và nội dung thư.", true);
+    }
+
+    submitEl.disabled = true;
+    submitEl.textContent = "Đang đăng...";
+    showFeedback("Đang gửi thư...", false);
+
+    try {
+      const res = await fetch(MAIL_WEB_APP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "create",
+          recipient: recipient,
+          message: message
+        })
+      });
+      const data = await res.json();
+      if (!data || !data.ok) {
+        showFeedback((data && data.error) || "Không đăng được thư.", true);
+      } else {
+        lastPostTime = Date.now();
+        messageEl.value = "";
+        counterEl.textContent = "0 / 1000";
+        showFeedback("Đã đăng thư gửi tới " + recipient + ".", false);
+        await loadLetters();
+      }
+    } catch (_) {
+      showFeedback("Lỗi kết nối khi gửi thư.", true);
+    } finally {
+      submitEl.disabled = false;
+      submitEl.textContent = "Đăng thư";
+    }
+  });
+
+  let searchTimer = null;
+  searchEl.addEventListener("input", function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(loadLetters, 250);
+  });
+
+  reloadEl.addEventListener("click", loadLetters);
+  loadLetters();
+})();
+</script>
